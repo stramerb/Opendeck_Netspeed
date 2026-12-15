@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<style>
+  body { background:#2d2d2d; color:#d8d8d8; font-family:"Segoe UI",Arial,sans-serif; font-size:13px; margin:0; padding:10px; }
+  .row { display:flex; align-items:center; margin:8px 0; }
+  .row > label { width:110px; flex:none; color:#9a9a9a; }
+  select, input[type=color] { flex:1; background:#3d3d3d; color:#eee; border:1px solid #555; border-radius:3px; padding:4px; height:28px; }
+  input[type=color] { padding:1px; }
+  input[type=checkbox] { width:16px; height:16px; }
+</style>
+</head>
+<body>
+<div class="row"><label>Anzeige</label>
+  <select id="mode">
+    <option value="both">Download + Upload</option>
+    <option value="download">Nur Download</option>
+    <option value="upload">Nur Upload</option>
+  </select></div>
+<div class="row"><label>Adapter</label><select id="adapter"><option value="auto">Automatisch (alle physischen)</option></select></div>
+<div class="row"><label>Einheit</label>
+  <select id="unit"><option value="bytes">Bytes (KB/s, MB/s, GB/s)</option><option value="bits">Bits (Kbit/s, Mbit/s, Gbit/s)</option></select></div>
+<div class="row"><label>Umrechnung</label>
+  <select id="base"><option value="1000">1000 (1 MB = 1000 KB)</option><option value="1024">1024 (1 MB = 1024 KB)</option></select></div>
+<div class="row"><label>Farbe Download</label><input type="color" id="dlColor"></div>
+<div class="row"><label>Farbe Upload</label><input type="color" id="ulColor"></div>
+<div class="row"><label>Hintergrund</label><input type="color" id="bgColor"></div>
+<div class="row"><label>Pfeile zeigen</label><input type="checkbox" id="arrows"></div>
+<div class="row"><label>Tastendruck</label><label style="width:auto;color:#d8d8d8"><input type="checkbox" id="cycle" style="vertical-align:middle"> wechselt DL / UL / beides</label></div>
+
+<script>
+const D = { mode:'both', adapter:'auto', unit:'bytes', base:'1000', dlColor:'#2ecc71', ulColor:'#ff9f1a', bgColor:'#000000', arrows:true, cycle:false };
+let ws, uuid, settings = { ...D };
+const $ = (id) => document.getElementById(id);
+const fields = Object.keys(D);
+
+function save() {
+  for (const k of fields) {
+    const el = $(k);
+    settings[k] = el.type === 'checkbox' ? el.checked : el.value;
+  }
+  ws.send(JSON.stringify({ event: 'setSettings', context: uuid, payload: settings }));
+}
+function load() {
+  for (const k of fields) {
+    const el = $(k);
+    if (el.type === 'checkbox') el.checked = !!settings[k]; else el.value = settings[k];
+  }
+}
+function fillAdapters(names) {
+  const sel = $('adapter');
+  sel.innerHTML = '<option value="auto">Automatisch (alle physischen)</option>';
+  const all = new Set(names);
+  if (settings.adapter !== 'auto') all.add(settings.adapter);
+  for (const n of all) { const o = document.createElement('option'); o.value = n; o.textContent = n; sel.appendChild(o); }
+  sel.value = settings.adapter;
+}
+
+function connectElgatoStreamDeckSocket(port, inUUID, registerEvent, info, actionInfo) {
+  uuid = inUUID;
+  try { settings = { ...D, ...(JSON.parse(actionInfo).payload.settings || {}) }; } catch (e) {}
+  load(); fillAdapters([]);
+  ws = new WebSocket('ws://127.0.0.1:' + port);
+  ws.onopen = () => {
+    ws.send(JSON.stringify({ event: registerEvent, uuid: inUUID }));
+    ws.send(JSON.stringify({ event: 'getSettings', context: inUUID }));
+  };
+  ws.onmessage = (e) => {
+    const m = JSON.parse(e.data);
+    if (m.event === 'didReceiveSettings') { settings = { ...D, ...(m.payload.settings || {}) }; load(); }
+    if (m.event === 'sendToPropertyInspector' && m.payload && m.payload.adapters) fillAdapters(m.payload.adapters);
+  };
+  fields.forEach((k) => $(k).addEventListener('change', save));
+}
+</script>
+</body>
+</html>

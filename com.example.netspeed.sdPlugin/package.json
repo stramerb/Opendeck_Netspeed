@@ -1,0 +1,12 @@
+{
+  "name": "com.example.netspeed",
+  "version": "1.0.0",
+  "description": "OpenDeck plugin: download/upload speed from Windows",
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "ws": "^8.23.2"
+  },
+  "private": true
+}

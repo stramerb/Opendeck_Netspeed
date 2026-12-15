@@ -1,0 +1,45 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "Name": "Net Speed",
+  "Version": "1.0.0.0",
+  "Author": "Benjamin Stramer",
+  "Description": "Zeigt Download- und/oder Upload-Geschwindigkeit aus Windows an (automatisch B/KB/MB/GB).",
+  "Icon": "imgs/icon",
+  "CodePath": "bin/plugin.js",
+  "CodePathWin": "bin/plugin.js",
+  "Nodejs": {
+    "Version": "20",
+    "Debug": "disabled"
+  },
+  "SDKVersion": 2,
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Software": {
+    "MinimumVersion": "6.4"
+  },
+  "Actions": [
+    {
+      "Name": "Netzwerk-Geschwindigkeit",
+      "UUID": "com.example.netspeed.speed",
+      "Icon": "imgs/action",
+      "Tooltip": "Download / Upload Anzeige",
+      "PropertyInspectorPath": "pi/index.html",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/key",
+          "TitleAlignment": "middle",
+          "ShowTitle": false
+        }
+      ],
+      "SupportedInMultiActions": false,
+      "UserTitleEnabled": false
+    }
+  ]
+}
